@@ -1,0 +1,173 @@
+
+<!DOCTYPE html>
+<html lang="ar">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>حروف مع عزيز</title>
+
+<style>
+body{
+margin:0;
+font-family:Tahoma;
+background:linear-gradient(135deg,#020617,#0f172a);
+color:white;
+text-align:center;
+direction:rtl;
+}
+
+.screen{
+display:none;
+height:100vh;
+justify-content:center;
+align-items:center;
+flex-direction:column;
+}
+
+.active{display:flex;}
+
+h1{
+color:#22c55e;
+font-size:40px;
+}
+
+.letter{
+font-size:120px;
+margin:20px;
+color:#facc15;
+}
+
+input{
+padding:14px;
+font-size:20px;
+border-radius:12px;
+border:none;
+width:250px;
+text-align:center;
+}
+
+button{
+padding:14px 24px;
+font-size:18px;
+border:none;
+border-radius:12px;
+background:#22c55e;
+color:white;
+cursor:pointer;
+margin-top:15px;
+}
+
+.stats{
+margin-top:20px;
+font-size:22px;
+}
+
+.timer{
+font-size:30px;
+color:#38bdf8;
+margin-top:10px;
+}
+</style>
+</head>
+
+<body>
+
+<!-- شاشة البداية -->
+<div id="start" class="screen active">
+<h1>🎮 حروف مع عزيز</h1>
+<button onclick="startGame()">ابدأ اللعب</button>
+</div>
+
+<!-- شاشة اللعب -->
+<div id="game" class="screen">
+<div class="letter" id="letter">أ</div>
+
+<input id="word" placeholder="اكتب كلمة..." autofocus>
+<button onclick="checkWord()">إرسال</button>
+
+<div class="stats">
+النقاط: <span id="score">0</span> |
+🔥 ستريك: <span id="streak">0</span>
+</div>
+
+<div class="timer">
+⏱ <span id="time">60</span>
+</div>
+</div>
+
+<!-- شاشة النهاية -->
+<div id="end" class="screen">
+<h1>انتهت اللعبة!</h1>
+<h2>نتيجتك: <span id="finalScore"></span></h2>
+<button onclick="location.reload()">إعادة اللعب</button>
+</div>
+
+<script>
+
+const letters=["ا","ب","ت","ث","ج","ح","خ","د","ذ","ر","ز","س","ش","ص","ض","ط","ظ","ع","غ","ف","ق","ك","ل","م","ن","ه","و","ي"];
+
+let currentLetter="";
+let score=0;
+let streak=0;
+let time=60;
+let timerInterval;
+
+const successSound=new Audio("https://actions.google.com/sounds/v1/cartoon/clang_and_wobble.ogg");
+const failSound=new Audio("https://actions.google.com/sounds/v1/cartoon/wood_plank_flicks.ogg");
+
+function show(id){
+document.querySelectorAll(".screen").forEach(s=>s.classList.remove("active"));
+document.getElementById(id).classList.add("active");
+}
+
+function newLetter(){
+currentLetter=letters[Math.floor(Math.random()*letters.length)];
+document.getElementById("letter").innerText=currentLetter;
+}
+
+function startGame(){
+show("game");
+newLetter();
+startTimer();
+}
+
+function checkWord(){
+let word=document.getElementById("word").value.trim();
+
+if(word.startsWith(currentLetter)){
+score+=10;
+streak++;
+successSound.play();
+newLetter();
+}else{
+streak=0;
+failSound.play();
+}
+
+document.getElementById("score").innerText=score;
+document.getElementById("streak").innerText=streak;
+document.getElementById("word").value="";
+}
+
+function startTimer(){
+timerInterval=setInterval(()=>{
+time--;
+document.getElementById("time").innerText=time;
+
+if(time<=0){
+clearInterval(timerInterval);
+endGame();
+}
+},1000);
+}
+
+function endGame(){
+document.getElementById("finalScore").innerText=score;
+show("end");
+}
+
+</script>
+
+</body>
+</html>
